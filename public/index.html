@@ -1,0 +1,574 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aurelia Jewellers</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbf8f3;--card:#fff;--ink:#241f19;--mute:#7b7164;--gold:#a8802f;--dark:#16120d;--line:#ece3d3;--err:#b3261e}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+h1,h2,h3,.logo{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;margin:0 0 .4em}a{color:inherit;text-decoration:none}a:hover,.hl{color:var(--gold)}
+.strip{background:var(--dark);color:#d9c28a;text-align:center;font-size:11px;letter-spacing:.18em;text-transform:uppercase;padding:8px}
+header{position:sticky;top:0;z-index:5;background:rgba(251,248,243,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:14px 5vw}
+.logo{font-size:32px;letter-spacing:.34em;text-align:center;margin:0;color:var(--ink)}nav{display:flex;gap:26px;text-transform:uppercase;font-size:12px;letter-spacing:.16em}#acct{justify-self:end;display:flex;gap:16px;font-size:13px;flex-wrap:wrap}
+main{max-width:1180px;margin:auto;padding:28px 5vw 70px}.eyebrow{text-transform:uppercase;letter-spacing:.26em;font-size:11px;color:var(--gold);margin-bottom:10px}
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:48px;align-items:center;background:linear-gradient(135deg,#f6ecd9,#ecdcbc);padding:clamp(28px,5vw,64px);margin-bottom:30px;overflow:hidden}
+.hero h1{font-size:clamp(40px,5.6vw,70px);line-height:1}.hero em{color:var(--gold)}.hero p{max-width:420px;color:var(--mute);margin:16px 0 26px}
+.art{position:relative;padding-bottom:8%}.art img{width:100%;display:block;box-shadow:0 24px 50px #0004}.art img+img{position:absolute;width:42%;left:-8%;bottom:0;border:6px solid #f3e6cc}
+.trust{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:10px;text-align:center;font-size:13px;color:var(--mute)}.trust b{display:block;color:var(--ink);font-weight:500;letter-spacing:.06em}
+.sec{text-align:center;margin:48px 0 24px}.sec h2{font-size:40px}
+.btn{display:inline-block;background:linear-gradient(135deg,#cfab55,#9a742b);color:#fff;border:0;padding:13px 26px;font:500 12px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}.btn.o{background:none;border:1px solid var(--gold);color:var(--gold)}.btn.s{padding:6px 12px;font-size:11px}.btn.d{background:var(--err)}.btn:disabled{opacity:.5}
+.row{display:flex;gap:12px;align-items:center}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:22px}.cats{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);overflow:hidden}.card img{width:100%;aspect-ratio:1;object-fit:cover;display:block;transition:transform .6s}.card:hover>img,.pc:hover img{transform:scale(1.05)}.pc .im{overflow:hidden}
+.pad{padding:16px}.pc .pad{text-align:center}.mt{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}.nm{font:600 21px 'Cormorant Garamond',serif;margin:2px 0}.price{color:var(--gold);font-weight:500}.mute{color:var(--mute);font-size:13px}
+.cat{position:relative;color:#fff}.cat img{aspect-ratio:4/5}.cat span{position:absolute;inset:auto 0 0;padding:60px 20px 20px;background:linear-gradient(transparent,#000c);font:600 28px 'Cormorant Garamond',serif}.cat small{display:block;font:500 11px Inter,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#e7c77d}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);background:#fff;color:var(--ink);font:inherit}label{display:block;margin:10px 0 4px;font-size:13px;color:var(--mute)}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}.bar>*{flex:1;min-width:110px}.form{max-width:440px}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pd{display:grid;grid-template-columns:1fr 1fr;gap:40px}.pd h1{font-size:42px}.thumbs{display:flex;gap:8px;margin-top:8px}.thumbs img{width:72px;cursor:pointer;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}.tw{overflow-x:auto}
+.tabs{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}.tabs a{padding:8px 16px;border:1px solid var(--line);text-transform:capitalize}.tabs a.on{background:var(--dark);color:#fff;border-color:var(--dark)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:20px}.stat b{font:600 30px 'Cormorant Garamond',serif;display:block}
+footer{background:var(--dark);color:#a79d8c;text-align:center;padding:34px 5vw;font-size:13px}footer b{display:block;font:600 24px 'Cormorant Garamond',serif;letter-spacing:.3em;color:#d9c28a;margin-bottom:6px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--dark);color:#fff;padding:12px 20px;display:none;z-index:9}#toast.err{background:var(--err)}
+@media(max-width:760px){header{grid-template-columns:1fr 1fr}.logo{grid-column:1/-1;order:-1;font-size:26px}nav{gap:16px}.hero,.pd{grid-template-columns:1fr;gap:28px}.grid{grid-template-columns:repeat(2,1fr);gap:12px}.cats{grid-template-columns:1fr}.nm{font-size:17px}}
+.auth{width:100vw;position:relative;left:50%;margin:-28px 0 -70px -50vw;display:grid;grid-template-columns:1.05fr 1fr;min-height:680px}body{overflow-x:hidden}
+.aside{position:relative;overflow:hidden;color:#f3ece0;padding:clamp(32px,5vw,70px);background:radial-gradient(circle at 20% 15%,#4a3b29,#0c0a07 70%);display:flex;flex-direction:column;justify-content:flex-end}
+.stack{position:absolute;top:7%;right:-4%;width:58%}.stack img{width:100%;display:block;box-shadow:0 28px 60px #000a;transform:rotate(4deg)}.stack img+img{width:58%;margin:-24% 0 0 -22%;transform:rotate(-6deg);border:5px solid #f6ecd9}
+.aside h2{font-size:clamp(34px,4vw,56px);line-height:1.05;color:#fff;position:relative;margin-top:6px}.aside em{color:#e7c77d}.aside ul{list-style:none;padding:0;margin:20px 0 0;color:#cdbf9f;position:relative}.aside li{padding:5px 0 5px 24px;position:relative}.aside li:before{content:'◆';position:absolute;left:0;top:9px;color:#d9b66a;font-size:10px}
+.pane{display:flex;align-items:center;justify-content:center;padding:40px 6vw;background:var(--bg)}.af{width:100%;max-width:410px}.af h1{font-size:46px;margin:0 0 4px}
+.fl{position:relative;margin-top:16px}.fl input{padding:24px 14px 8px;transition:border .2s,box-shadow .2s}.fl input:focus{outline:0;border-color:var(--gold);box-shadow:0 0 0 3px #a8802f26}
+.fl label{position:absolute;left:14px;top:15px;margin:0;font-size:14px;pointer-events:none;transition:.18s}
+.fl input:focus+label,.fl input:not(:placeholder-shown)+label{top:6px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+.eye{position:absolute;right:10px;top:14px;background:none;border:0;color:var(--mute);font:500 11px Inter,sans-serif;cursor:pointer;text-transform:uppercase;letter-spacing:.1em}
+.meter{height:4px;background:var(--line);margin-top:10px}.meter i{display:block;height:100%;width:0;transition:.3s}
+.ferr{color:var(--err);font-size:13px;min-height:22px;margin-top:10px}.wide{width:100%;padding:16px}
+.demo{display:flex;gap:8px;align-items:center;margin-top:24px;padding-top:18px;border-top:1px solid var(--line);font-size:12px;color:var(--mute);flex-wrap:wrap}.chip{border:1px solid var(--line);background:#fff;padding:6px 14px;border-radius:30px;cursor:pointer;font:inherit;font-size:12px}.chip:hover{border-color:var(--gold);color:var(--gold)}
+.alt{text-align:center;margin-top:22px;color:var(--mute)}.alt a{color:var(--gold);font-weight:500}
+@media(max-width:860px){.auth{grid-template-columns:1fr}.aside{min-height:250px;padding-top:30px}.aside ul{display:none}.stack{width:44%;top:10%}.pane{padding:34px 6vw}}
+.fb{width:100vw;position:relative;left:50%;margin-left:-50vw}
+.hero2{margin-top:-28px;background:radial-gradient(circle at 75% 30%,#4a3b29,#0c0a07 70%);color:#f3ece0;overflow:hidden}.hin{max-width:1180px;margin:auto;padding:70px 5vw;display:grid;grid-template-columns:1fr 1.05fr;gap:40px;align-items:center}
+.hero2 h1{font-size:clamp(44px,6vw,82px);line-height:.98;color:#fff}.hero2 em{color:#e7c77d}.hero2 p{max-width:430px;color:#c9bda6;margin:18px 0 28px}.hero2 .btn.o{color:#e7c77d;border-color:#e7c77d}
+.hs{display:flex;gap:34px;margin-top:40px;flex-wrap:wrap}.hs b{display:block;font:600 30px 'Cormorant Garamond',serif;color:#e7c77d}.hs div{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#a79d8c}
+.hv{position:relative;min-height:540px}.hv img{position:absolute;display:block;box-shadow:0 30px 60px #000b;animation:fl 7s ease-in-out infinite}.hv .m{width:68%;right:0;top:0;outline:1px solid #d9b66a;outline-offset:10px}.hv .s1{width:38%;left:2%;bottom:0;border:5px solid #f6ecd9;animation-delay:-2s}.hv .s2{width:32%;left:12%;top:4%;border:5px solid #f6ecd9;animation-delay:-4s}
+@keyframes fl{50%{transform:translateY(-10px)}}
+.mq{background:#e9dbbb;overflow:hidden;white-space:nowrap;padding:14px 0;font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:#6b5320}.mq div{display:inline-block;animation:mq 40s linear infinite}.mq span{margin:0 26px}.mq span:after{content:'✦';margin-left:52px;color:var(--gold)}@keyframes mq{to{transform:translateX(-50%)}}
+.split{display:grid;grid-template-columns:1fr 1fr;margin-top:56px;background:#f1e5cc;align-items:center}.split img{width:100%;display:block}.split>div{padding:clamp(28px,5vw,70px)}.split h2{font-size:clamp(32px,4vw,52px);line-height:1.05}.split p{color:var(--mute);margin:12px 0 24px;max-width:400px}
+.prom{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:30px;text-align:center}.prom b{font:600 44px 'Cormorant Garamond',serif;color:var(--gold)}.prom p{color:var(--mute);font-size:14px}
+.news{margin-top:60px;margin-bottom:-70px;background:var(--dark);color:#f3ece0;text-align:center;padding:60px 5vw}.news h2{font-size:40px;color:#e7c77d}.news p{color:#a79d8c}.news form{display:flex;gap:10px;max-width:460px;margin:22px auto 0}
+@media(max-width:860px){.hin,.split{grid-template-columns:1fr}.hv{min-height:380px}.hin{padding:44px 5vw}}
+#hsr input{width:170px;padding:7px 14px;border-radius:20px;font-size:13px}@media(max-width:760px){#acct{justify-self:stretch}#hsr{flex:1 1 100%}#hsr input{width:100%}}
+
+/* ===== LUXURY LAYER ===== */
+:root{--bg:#f8f4ec;--card:#fffdf9;--ink:#1a1612;--mute:#82776a;--gold:#b8934a;--dark:#0d0b08;--line:#e6dcc8}
+body{font-family:Jost,system-ui,sans-serif;font-weight:300;font-size:15px;letter-spacing:.01em}
+button,.btn,small,.eyebrow,.eye,.chip,input,select,textarea{font-family:Jost,sans-serif}
+h1,h2,h3,.nm{font-weight:400}
+.strip{background:#0d0b08;color:#cfb27a;font-weight:400;font-size:10px;letter-spacing:.34em}
+header{background:rgba(248,244,236,.96);padding:20px 5vw}.logo{font-weight:300;font-size:36px;letter-spacing:.5em;padding-left:.5em}
+nav{font-size:11px;letter-spacing:.3em;font-weight:400;gap:30px}nav a,#acct a{position:relative}nav a:after{content:'';position:absolute;left:0;bottom:-6px;height:1px;width:0;background:var(--gold);transition:.35s}nav a:hover:after{width:100%}
+#acct{font-size:11px;letter-spacing:.16em;text-transform:uppercase;gap:20px;align-items:center}
+#hsr input{border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:6px 2px;width:150px;text-transform:none;letter-spacing:.04em;font-size:13px}#hsr input:focus{outline:0;border-color:var(--gold);box-shadow:none}
+.btn{background:#1a1612;color:#f3e7cc;border:1px solid #1a1612;padding:16px 34px;font-size:11px;letter-spacing:.28em;font-weight:400;transition:.4s}.btn:hover{background:var(--gold);border-color:var(--gold);color:#fff}
+.btn.o{background:transparent;color:var(--ink);border-color:var(--ink)}.btn.o:hover{background:var(--ink);color:#fff}.btn.d{background:var(--err);border-color:var(--err);color:#fff}
+.btn.gold{background:linear-gradient(135deg,#e2c37a,#a67c2e);border-color:transparent;color:#1a1206}.btn.gold:hover{filter:brightness(1.1);color:#1a1206}
+.eyebrow{font-weight:400;letter-spacing:.34em;color:var(--gold)}
+.rv{transition:opacity 1.1s ease,transform 1.1s cubic-bezier(.2,.6,.2,1)}
+.sec{margin:96px 0 46px}.sec h2{font-size:clamp(36px,4.6vw,60px);font-weight:300;margin-top:6px}.sec h2 em,.edit h2 em,.qb h2 em{font-style:italic}.sec:after{content:'';display:block;width:60px;height:1px;background:var(--gold);margin:22px auto 0}
+.fb{width:100vw;position:relative;left:50%;margin-left:-50vw}
+/* hero */
+.lux{margin-top:-28px;background:radial-gradient(ellipse at 72% 40%,#2c2217 0%,#0d0b08 66%);color:#f3e9d2;overflow:hidden}
+.lin{max-width:1240px;margin:auto;padding:90px 5vw;display:grid;grid-template-columns:1.05fr 1fr;gap:70px;align-items:center;min-height:700px}
+.lux h1{font-size:clamp(54px,7.2vw,106px);font-weight:300;line-height:.95;letter-spacing:-.01em;color:#fff}
+.lux h1 em{font-style:italic;background:linear-gradient(120deg,#f5dd9b,#c79a45 50%,#f0d58d);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lux p{max-width:440px;color:#b9ad96;margin:26px 0 40px;font-size:16px;line-height:1.8}
+.ln{display:flex;align-items:center;gap:16px;margin-bottom:26px}.ln:before{content:'';width:48px;height:1px;background:var(--gold)}
+.lnk{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:#e7cf95;border-bottom:1px solid #6b5628;padding-bottom:4px;margin-left:28px}.lnk:hover{color:#fff}
+.la{position:relative;max-width:470px;margin:auto;width:100%}
+.arch{border-radius:999px 999px 0 0;overflow:hidden;aspect-ratio:4/5;box-shadow:0 40px 90px #000c}.arch img{width:100%;height:100%;object-fit:cover;display:block;animation:zoom 20s ease-in-out infinite alternate}@keyframes zoom{to{transform:scale(1.12)}}
+.arch2{position:absolute;inset:-18px 18px 18px -18px;border:1px solid rgba(207,178,122,.55);border-radius:999px 999px 0 0;pointer-events:none}
+.rot{position:absolute;width:132px;left:-64px;bottom:50px;animation:spin 26s linear infinite;fill:#e7cf95;font:400 9.6px Jost,sans-serif;letter-spacing:.14em}@keyframes spin{to{transform:rotate(360deg)}}
+.mq{background:#0d0b08;color:#cfb27a;border-top:1px solid #2a2218;border-bottom:1px solid #2a2218;font-size:11px;letter-spacing:.36em;padding:18px 0}
+/* categories */
+.cats{gap:30px}.cat{border:0;color:#fff;background:#14110d}.cat img{aspect-ratio:3/4;transition:transform 1.4s cubic-bezier(.2,.6,.2,1)}.cat:hover img{transform:scale(1.07)}
+.cat:before{content:'';position:absolute;inset:14px;border:1px solid rgba(231,207,149,.55);z-index:1;transition:.6s;pointer-events:none}.cat:hover:before{inset:24px;border-color:#e7cf95}
+.cat span{z-index:2;text-align:center;font-weight:300;font-size:36px;padding:110px 20px 40px}.cat small{margin-top:10px;font-size:10px;letter-spacing:.36em;font-weight:400}
+/* editorial */
+.edit{display:grid;grid-template-columns:1fr 1fr;gap:90px;margin-top:110px;align-items:center}.ef{position:relative;isolation:isolate}.ef img{width:100%;display:block}.ef:after{content:'';position:absolute;inset:22px -22px -22px 22px;border:1px solid var(--gold);z-index:-1}
+.edit h2{font-size:clamp(36px,4.4vw,62px);font-weight:300;line-height:1.05}.edit p{color:var(--mute);margin:20px 0 32px;max-width:420px;font-size:16px;line-height:1.8}
+/* products */
+.grid{gap:46px 28px}.card{border:0;background:transparent}.pc .im{position:relative;background:#efe7d8;overflow:hidden}
+.pc .im:after{content:'';position:absolute;inset:12px;border:1px solid transparent;transition:.6s;pointer-events:none}.pc:hover .im:after{border-color:rgba(255,255,255,.75)}
+.pc img{transition:transform 1.3s cubic-bezier(.2,.6,.2,1),opacity .7s}.pc .im .b{position:absolute;inset:0;opacity:0}.pc:hover .b{opacity:1}.pc:hover img{transform:scale(1.06)}
+.pc .pad{padding:20px 4px}.mt{font-size:10px;letter-spacing:.3em}.nm{font-size:24px;font-weight:400;line-height:1.15;margin:4px 0 6px}.price{font-size:14px;letter-spacing:.14em;color:var(--ink)}
+/* quote + promise + news */
+.qb{margin-top:100px;background:#0d0b08;color:#f3e9d2;text-align:center;padding:110px 8vw}.qb h2{font-size:clamp(32px,4.6vw,64px);font-weight:300;line-height:1.15;max-width:980px;margin:0 auto}.qb h2 em{color:#e7cf95}.qb .q{font:300 90px/0.4 'Cormorant Garamond',serif;color:var(--gold);display:block;margin-bottom:34px}
+.prom{gap:46px}.prom b{font-size:76px;font-weight:300;color:transparent;-webkit-text-stroke:1px var(--gold);line-height:1}.prom h3{font-size:26px;margin:8px 0}.prom p{font-size:14px;line-height:1.8}
+.news{margin-top:100px;background:#14110d;padding:90px 5vw}.news h2{font-weight:300;font-size:46px}.news input{background:transparent;border:0;border-bottom:1px solid #4a3d28;color:#fff;border-radius:0;padding:12px 4px}.news input:focus{outline:0;border-color:var(--gold)}.news .btn{background:linear-gradient(135deg,#e2c37a,#a67c2e);color:#1a1206;border:0}
+footer{background:#0d0b08;color:#8f8470;padding:70px 5vw 28px;text-align:left}.fg{max-width:1180px;margin:auto;display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:40px}
+footer b{font:300 30px 'Cormorant Garamond',serif;letter-spacing:.4em;color:#e7cf95;margin-bottom:14px}footer h4{font:400 11px Jost,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#e7cf95;margin:0 0 16px}footer a,footer span{display:block;margin-bottom:9px;font-size:14px}footer a:hover{color:#fff}footer p{max-width:300px;font-size:14px;line-height:1.8;margin:0}
+.fc{max-width:1180px;margin:46px auto 0;padding-top:22px;border-top:1px solid #231d14;font-size:12px;letter-spacing:.1em;text-align:center}
+/* product page + shop */
+.pd h1{font-size:clamp(36px,4vw,56px);font-weight:300;line-height:1.05}.pd .price{font-size:22px;letter-spacing:.08em}.pd>div:first-child #big{border:0}
+.assure{margin-top:28px;padding-top:20px;border-top:1px solid var(--line);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);display:grid;gap:8px}
+.bar input,.bar select{background:transparent}main>h2{font-size:clamp(34px,4vw,54px);font-weight:300}
+@media(max-width:860px){.lin,.edit{grid-template-columns:1fr;gap:50px}.lin{padding:56px 5vw}.rot{display:none}.fg{grid-template-columns:1fr 1fr}.edit{margin-top:70px}.logo{font-size:28px}}
+
+/* ===== LUXURY NAVBAR ===== */
+header#hd{z-index:20;grid-template-columns:1fr auto 1fr;padding:24px 5vw;transition:padding .45s,box-shadow .45s}
+header#hd:after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,#b8934a,transparent);opacity:.6}
+#hd.sm{padding:11px 5vw;box-shadow:0 10px 34px #0000001a}
+.logo{display:flex;flex-direction:column;align-items:center;line-height:1;transition:.45s}.logo small{font:400 8.5px Jost,sans-serif;letter-spacing:.66em;color:var(--gold);margin-top:9px;padding-left:.66em;max-height:14px;transition:.45s}
+#hd.sm .logo{font-size:27px}#hd.sm .logo small{max-height:0;opacity:0;margin-top:0}
+#nav{gap:34px}#nav a{font-size:11px;letter-spacing:.3em;text-transform:uppercase;font-weight:400;padding:8px 0}#nav a.on{color:var(--gold)}#nav a.on:after{width:100%}
+#acct{justify-self:end;gap:4px;align-items:center}
+.ib{position:relative;width:42px;height:42px;display:grid;place-items:center;color:var(--ink);background:none;border:0;cursor:pointer;transition:.3s}.ib svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}.ib:hover{color:var(--gold);transform:translateY(-1px)}
+.ib em{position:absolute;top:4px;right:2px;min-width:16px;height:16px;border-radius:8px;background:linear-gradient(135deg,#e2c37a,#a67c2e);color:#1a1206;font:500 9.5px/16px Jost,sans-serif;text-align:center;padding:0 4px;font-style:normal}
+.out{margin-left:12px;letter-spacing:.22em;text-transform:uppercase;font-size:10px;color:var(--mute);border-left:1px solid var(--line);padding-left:14px}
+#sbar{position:absolute;left:0;right:0;top:100%;background:#0d0b08;display:flex;align-items:center;gap:16px;padding:0 5vw;max-height:0;overflow:hidden;transition:max-height .5s,padding .5s}#sbar.open{max-height:110px;padding:22px 5vw}
+#sbar form{flex:1;display:flex;gap:16px;max-width:900px;margin:auto}#sbar input{flex:1;background:transparent;border:0;border-bottom:1px solid #4a3d28;color:#fff;font:300 26px 'Cormorant Garamond',serif;border-radius:0;padding:8px 2px}#sbar input:focus{outline:0;border-color:var(--gold);box-shadow:none}#sbar input::placeholder{color:#7d7058;font-style:italic}
+#sx{background:none;border:0;color:#cfb27a;font-size:18px;cursor:pointer}
+.burger{display:none;width:42px;height:42px;background:none;border:0;cursor:pointer;flex-direction:column;justify-content:center;gap:6px;padding:0}.burger i{display:block;width:24px;height:1px;background:var(--ink);transition:.35s}
+body.menu .burger i:nth-child(1){transform:translateY(3.5px) rotate(45deg)}body.menu .burger i:nth-child(2){transform:translateY(-3.5px) rotate(-45deg)}
+@media(max-width:860px){header#hd{grid-template-columns:auto 1fr auto;padding:12px 3vw}.burger{display:flex}.logo{grid-column:auto;order:0;font-size:23px;letter-spacing:.34em}.logo small{display:none}
+ #acct{justify-self:end}.ib{width:36px}.out{display:none}#sbar form{gap:8px}#sbar input{font-size:20px}
+ #nav{position:absolute;left:0;right:0;top:100%;background:var(--bg);flex-direction:column;gap:0;padding:0 8vw;max-height:0;overflow:hidden;transition:max-height .5s,padding .5s;border-bottom:1px solid var(--line)}
+ body.menu #nav{max-height:340px;padding:8px 8vw 20px}#nav a{padding:16px 0;border-bottom:1px solid var(--line);font-size:12px}}
+.strip{transition:opacity .45s}
+body.rvon .rv:not(.in){opacity:0;transform:translateY(28px)}
+
+body{
+  background-color:#f8f4ec;
+  background-image:
+    radial-gradient(1200px 700px at 6% -4%,rgba(226,195,122,.40),transparent 60%),
+    radial-gradient(900px 620px at 100% 28%,rgba(184,147,74,.18),transparent 62%),
+    radial-gradient(1100px 720px at 0% 88%,rgba(226,195,122,.24),transparent 60%),
+    radial-gradient(700px 500px at 92% 92%,rgba(166,124,46,.14),transparent 60%),
+    linear-gradient(180deg,#fbf7ef 0%,#f3eadb 52%,#faf6ee 100%);
+  background-attachment:fixed;
+}
+
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cpath d='M40 6 74 40 40 74 6 40Z' fill='none' stroke='%23b8934a' stroke-opacity='.17'/%3E%3Cpath d='M40 22 58 40 40 58 22 40Z' fill='none' stroke='%23b8934a' stroke-opacity='.10'/%3E%3Ccircle cx='40' cy='40' r='1.4' fill='%23b8934a' fill-opacity='.38'/%3E%3C/svg%3E");
+  background-size:80px 80px;
+  -webkit-mask-image:radial-gradient(ellipse 85% 70% at 50% 35%,#000 0%,rgba(0,0,0,.35) 55%,transparent 100%);
+  mask-image:radial-gradient(ellipse 85% 70% at 50% 35%,#000 0%,rgba(0,0,0,.35) 55%,transparent 100%);
+  animation:latticeDrift 90s linear infinite;
+}
+@keyframes latticeDrift{to{background-position:160px 80px}}
+
+body::after{
+  content:'';position:fixed;inset:-10%;z-index:0;pointer-events:none;
+  background-image:
+    radial-gradient(circle,rgba(226,195,122,.95) 0 1.2px,transparent 2.4px),
+    radial-gradient(circle,rgba(184,147,74,.75) 0 1px,transparent 2px),
+    radial-gradient(circle,rgba(255,244,214,.95) 0 1.6px,transparent 3px),
+    linear-gradient(115deg,transparent 40%,rgba(255,240,200,.30) 50%,transparent 60%);
+  background-size:230px 230px,340px 340px,470px 470px,300% 100%;
+  background-position:0 0,90px 140px,200px 60px,0 0;
+  opacity:.55;
+  animation:dust 70s linear infinite,sweep 16s ease-in-out infinite alternate;
+}
+@keyframes dust{to{background-position:-230px 460px,-250px 480px,-270px 530px,0 0}}
+@keyframes sweep{to{background-position:0 0,90px 140px,200px 60px,100% 0}}
+
+html::after{
+  content:'';position:fixed;inset:0;z-index:30;pointer-events:none;opacity:.05;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+header#hd{z-index:20}
+main,footer{position:relative;z-index:1}
+
+.card.pad,.form,.stat,.tw table{
+  background:rgba(255,253,249,.72);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  border:1px solid rgba(184,147,74,.28);
+  box-shadow:0 18px 50px -24px rgba(90,65,20,.35),inset 0 1px 0 rgba(255,255,255,.7);
+}
+.tw table{border-collapse:separate}
+.bar input,.bar select{background:rgba(255,253,249,.6);backdrop-filter:blur(6px)}
+
+@media(min-width:1100px){
+  main:before,main:after{content:'';position:fixed;top:0;bottom:0;width:1px;z-index:0;pointer-events:none;
+    background:linear-gradient(180deg,transparent,rgba(184,147,74,.55) 20%,rgba(184,147,74,.55) 80%,transparent)}
+  main:before{left:28px}main:after{right:28px}
+}
+
+@media(prefers-reduced-motion:reduce){body::before,body::after{animation:none}}
+
+@media(max-width:760px){body::before{background-size:56px 56px}body::after{opacity:.4}}
+
+.lux{background:radial-gradient(ellipse at 78% 42%,rgba(199,154,69,.28) 0%,transparent 55%),radial-gradient(ellipse at 72% 40%,#2c2217 0%,#0d0b08 68%)}
+.lin{min-height:min(90vh,840px)}
+.lux h1{font-size:clamp(50px,7vw,100px);line-height:1;text-shadow:0 10px 40px rgba(0,0,0,.5)}
+.lux p{font:italic 300 clamp(18px,2vw,24px)/1.6 'Cormorant Garamond',serif;color:#d8c9a6;max-width:480px;margin:24px 0 38px}
+.lux .btn.gold{padding:19px 46px;font-size:12px;letter-spacing:.3em;font-weight:500;box-shadow:0 16px 36px -12px rgba(226,195,122,.65)}
+.lux .btn.gold:hover{transform:translateY(-2px);box-shadow:0 22px 44px -12px rgba(226,195,122,.85)}
+.arch{box-shadow:0 40px 90px #000c,0 0 0 6px rgba(226,195,122,.12)}
+
+.grid{gap:34px 24px}
+.pc{display:flex;flex-direction:column;background:#fffdf9;border:1px solid rgba(184,147,74,.35);position:relative;transition:transform .5s cubic-bezier(.2,.6,.2,1),box-shadow .5s,border-color .5s}
+.pc:hover{transform:translateY(-6px);border-color:#b8934a;box-shadow:0 28px 54px -28px rgba(90,65,20,.6),0 0 0 1px rgba(184,147,74,.5)}
+.pc .im{display:block;position:relative;aspect-ratio:4/5;background:#efe7d8;overflow:hidden}
+.pc .im img{width:100%;height:100%;aspect-ratio:auto;object-fit:cover;display:block}
+.pc .im img.b{position:absolute;inset:0;opacity:0}
+.pc:hover .im img.b{opacity:1}
+.pc .im:after{inset:12px;border:1px solid transparent}
+.pc:hover .im:after{border-color:rgba(255,255,255,.85)}
+.pc .pad{display:flex;flex-direction:column;align-items:center;text-align:center;flex:1;padding:22px 16px 20px}
+.pc .mt{font-size:10px;letter-spacing:.3em;color:#a8802f}
+.pc .nm{display:flex;align-items:center;justify-content:center;min-height:2.3em;font:500 24px/1.15 'Cormorant Garamond',serif;color:var(--ink);margin:6px 0 8px}
+.pc .nm:hover{color:#a8802f}
+.pc .price{font:600 19px 'Cormorant Garamond',serif;letter-spacing:.1em;color:#a8802f}
+.pc .price:before{content:'';display:block;width:34px;height:1px;background:#b8934a;margin:0 auto 8px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;margin-top:auto;padding-top:18px}
+.acts .btn{padding:13px 6px;font-size:10px;letter-spacing:.16em;text-align:center;white-space:nowrap;line-height:1.2}
+.acts .btn.o{border-color:#b8934a;color:#1a1612}
+.acts .btn.o:hover{background:#1a1612;border-color:#1a1612;color:#f3e7cc}
+.acts .btn.gold{color:#1a1206}
+.acts .btn.gold:hover{transform:translateY(-1px)}
+
+@media(max-width:760px){
+  .grid{gap:18px 12px}
+  .pc .pad{padding:16px 10px 14px}
+  .pc .nm{font-size:19px}
+  .pc .price{font-size:16px}
+  .acts{grid-template-columns:1fr;gap:6px}
+  .acts .btn{padding:12px 4px;font-size:9.5px}
+  .lin{min-height:auto;padding:48px 6vw 56px}
+  .lux h1{font-size:clamp(42px,12vw,64px)}
+  .lux .btn.gold{width:100%;text-align:center;padding:18px 20px}
+  .lnk{margin-left:0}
+}
+</style></head><body>
+<div class="strip">Free insured shipping · BIS hallmarked · Certified diamonds</div><header id="hd"><button class="burger" id="bg" aria-label="Menu"><i></i><i></i></button><nav id="nav"></nav><a href="#/" class="logo">AURELIA<small>FINE JEWELLERS</small></a><div id="acct"></div><div id="sbar"><form id="hsr"><input placeholder="Search necklaces, rings, diamonds…" aria-label="Search"><button class="btn gold">Search</button></form><button type="button" id="sx" aria-label="Close">✕</button></div></header>
+<main id="app"></main><footer><div class="fg"><div><b>AURELIA</b><p>Fine gold, silver &amp; diamond jewellery, crafted to be inherited.</p></div><div><h4>Shop</h4><a href="#/shop/gold">Gold</a><a href="#/shop/silver">Silver</a><a href="#/shop/diamond">Diamond</a></div><div><h4>Care</h4><span>Free insured shipping</span><span>30-day exchange</span><span>BIS hallmark guide</span></div><div><h4>Account</h4><a href="#/login">Login</a><a href="#/orders">Orders</a><a href="#/wishlist">Wishlist</a></div></div><div class="fc">© 2026 Aurelia Jewellers · Test store, no real payments</div></footer><div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s),app=$('#app'),J=k=>JSON.parse(localStorage[k]||'null');
+const S={tok:localStorage.tok,user:J('user'),cart:J('cart')||[]};
+const inr=n=>'₹'+Number(n).toLocaleString('en-IN'),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function api(p,o={}){const h={};if(S.tok)h.Authorization='Bearer '+S.tok;let b=o.body;if(b&&!(b instanceof FormData)){h['Content-Type']='application/json';b=JSON.stringify(b)}
+ const r=await fetch('/api'+p,{method:o.method||'GET',headers:h,body:b}),d=await r.json().catch(()=>({}));if(r.status===401&&S.tok)logout(1);if(!r.ok)throw new Error(d.error||'Request failed');return d}
+function toast(m,e){const t=$('#toast');t.textContent=m;t.className=e?'err':'';t.style.display='block';clearTimeout(t.t);t.t=setTimeout(()=>t.style.display='none',3200)}
+const save=()=>{localStorage.cart=JSON.stringify(S.cart);header()};
+function logout(q){S.tok=S.user=null;delete localStorage.tok;delete localStorage.user;header();if(!q)location.hash='#/'}
+const ic={s:'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg>',u:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6 8-6s7 1.5 8 6"/></svg>',h:'<svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></svg>',b:'<svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>'};
+function header(){const n=S.cart.reduce((a,i)=>a+i.qty,0),cur=location.hash;
+ $('#nav').innerHTML=[['gold','Gold'],['silver','Silver'],['diamond','Diamond']].map(([s,l])=>`<a href="#/shop/${s}" class="${cur.includes('/shop/'+s)?'on':''}">${l}</a>`).join('')+`<a href="#/shop/all" class="${cur==='#/shop/all'?'on':''}">All Jewellery</a>`+(S.user&&S.user.role==='admin'?'<a class="hl" href="#/admin">Admin</a>':'');
+ $('#acct').innerHTML=`<button class="ib" id="sb" aria-label="Search">${ic.s}</button><a class="ib" href="#/${S.user?'orders':'login'}" title="${S.user?esc(S.user.name):'Login'}" aria-label="Account">${ic.u}</a><a class="ib" href="#/wishlist" aria-label="Wishlist">${ic.h}</a><a class="ib" href="#/cart" aria-label="Cart">${ic.b}${n?`<em>${n}</em>`:''}</a>`+(S.user?'<a class="out" href="#" onclick="logout();return false">Logout</a>':'');
+ $('#sb').onclick=()=>{$('#sbar').classList.toggle('open');$('#sbar input').focus()}}
+const PR={};
+const card=p=>{PR[p.id]=p;return `<div class="card pc"><a class="im" href="#/product/${p.id}"><img class="a" src="${p.images[0]||''}" alt="${esc(p.name)}" loading="lazy">${p.images[1]?`<img class="b" src="${p.images[1]}" alt="" loading="lazy">`:''}</a><div class="pad"><div class="mt">${esc(p.material)}</div><a class="nm" href="#/product/${p.id}">${esc(p.name)}</a><div class="price">${inr(p.price)}</div>${p.stock<1?'<div class="mute">Out of stock</div>':''}<div class="acts"><a class="btn o s" href="#/product/${p.id}">View Details</a><button type="button" class="btn s gold addc" data-id="${p.id}" ${p.stock<1?'disabled':''}>Add to Cart</button></div></div></div>`};
+const need=r=>{if(!S.user){location.hash='#/login';return 1}if(r&&S.user.role!==r){location.hash='#/';return 1}};
+const P={};
+P.home=async()=>{const p=await api('/products'),A=(h,n,v)=>`/ph/${h}/${encodeURIComponent(n)}/${v}`;
+ app.innerHTML=`<section class="fb lux"><div class="lin"><div class="rv"><div class="eyebrow ln">The Festive Collection 2026</div><h1>Where Gold<br><em>Becomes Legacy</em></h1><p>Handcrafted gold, silver and diamond jewellery, made to be worn today and treasured for generations.</p><div class="row" style="flex-wrap:wrap"><a class="btn gold" href="#/shop/all">Shop Collection</a><a class="lnk" href="#/shop/diamond">Diamond jewellery &nbsp;→</a></div></div>
+ <div class="la rv"><div class="arch"><img src="${A(45,'Temple Lakshmi Necklace',1)}" alt=""></div><div class="arch2"></div><svg class="rot" viewBox="0 0 130 130"><circle cx="65" cy="65" r="63" fill="#0d0b08" stroke="#6b5628"/><path id="cp" d="M65 65m-46 0a46 46 0 1 1 92 0a46 46 0 1 1-92 0" fill="none"/><text><textPath href="#cp">BIS HALLMARKED · CERTIFIED DIAMONDS ·</textPath></text></svg></div></div></section>
+ <div class="fb mq"><div>${'<span>BIS Hallmarked</span><span>Certified Diamonds</span><span>Free Insured Shipping</span><span>30-Day Exchange</span><span>Lifetime Care</span>'.repeat(4)}</div></div>
+ <div class="sec rv"><div class="eyebrow">The Collections</div><h2>Three ways to <em>shine</em></h2></div>
+ <div class="grid cats rv">${[['gold','Gold Ornaments',45,'Temple Lakshmi Necklace',1],['silver','Silver Ornaments',210,'Charm Bracelet',2],['diamond','Diamond Jewellery',195,'Halo Diamond Pendant',3]].map(([s,n,h,i,v])=>`<a class="card cat" href="#/shop/${s}"><img src="${A(h,i,v)}" alt=""><span>${n}<small>Explore →</small></span></a>`).join('')}</div>
+ <section class="edit"><div class="ef rv"><img src="${A(45,'Mangalsutra Set',3)}" alt=""></div><div class="rv"><div class="eyebrow">The Bridal Edit</div><h2>For the moments<br>that <em>last a lifetime</em></h2><p>Temple necklaces, mangalsutras and solitaires, chosen for weddings and the traditions that come with them.</p><a class="btn" href="#/shop/gold">Discover the edit</a></div></section>
+ <div class="sec rv"><div class="eyebrow">Most Loved</div><h2>The <em>Bestsellers</em></h2></div><div class="grid rv">${p.slice(0,8).map(card).join('')}</div>
+ <section class="fb qb rv"><span class="q">“</span><h2>Jewellery is not merely worn.<br><em>It is inherited.</em></h2></section>
+ <div class="sec rv"><div class="eyebrow">The Aurelia Promise</div><h2>Fine jewellery, <em>without worry</em></h2></div>
+ <div class="prom rv"><div><b>01</b><h3>Pure by certificate</h3><p>Every piece carries a BIS hallmark; diamonds come with a grading certificate.</p></div><div><b>02</b><h3>Transparent pricing</h3><p>Metal value, making charges and GST, with no hidden costs at checkout.</p></div><div><b>03</b><h3>Care for life</h3><p>Free cleaning, resizing advice and 30-day exchange on every order.</p></div></div>
+ <section class="fb news rv"><h2>Join the inner circle</h2><p>First access to new collections and festive offers.</p><form id="nl"><input type="email" placeholder="Your email address" required><button class="btn">Subscribe</button></form></section>`;
+ $('#nl').onsubmit=e=>{e.preventDefault();e.target.reset();toast('Thank you for subscribing (demo)')}};
+P.shop=async(slug,q0)=>{const f={q:q0?decodeURIComponent(q0):''},T=slug==='all'?(f.q?`Results for “${esc(f.q)}”`:'All jewellery'):esc(slug[0].toUpperCase()+slug.slice(1))+' collection';
+ app.innerHTML=`<h2>${T}</h2><div class="bar"><input id="q" placeholder="Search…" value="${esc(f.q)}"><input id="min" type="number" placeholder="Min ₹"><input id="max" type="number" placeholder="Max ₹"><select id="sort"><option value="">Newest</option><option value="price_asc">Price: low to high</option><option value="price_desc">Price: high to low</option><option value="name">Name</option></select><button class="btn" id="go">Apply</button></div><div id="list" class="grid"></div>`;
+ const load=async()=>{const q=$('#q').value.trim(),qs=new URLSearchParams({q,min:$('#min').value,max:$('#max').value,sort:$('#sort').value,...(slug!=='all'&&{category:slug})});
+  const l=await api('/products?'+qs);$('#list').innerHTML=l.map(card).join('')||`<p>No products match. ${q&&slug!=='all'?`<a class="hl" href="#/shop/all/${encodeURIComponent(q)}">Search all categories for “${esc(q)}”</a>`:'<a class="hl" href="#/shop/all">Browse everything</a>'}</p>`};
+ $('#go').onclick=load;['q','min','max'].forEach(i=>$('#'+i).onkeydown=e=>e.key==='Enter'&&load());$('#sort').onchange=load;load()};
+P.product=async id=>{const p=await api('/products/'+id);app.innerHTML=`<div class="pd"><div><img id="big" class="card" style="width:100%" src="${p.images[0]}"><div class="thumbs">${p.images.map(i=>`<img src="${i}" onclick="big.src=this.src">`).join('')}</div></div>
+ <div><a class="mute" href="#/shop/${p.category}">${esc(p.category_name)}</a><h1>${esc(p.name)}</h1><div class="price" style="font-size:24px">${inr(p.price)}</div><p>${esc(p.description)}</p><p class="mute">Material: ${esc(p.material)} · ${p.stock>0?p.stock+' in stock':'Out of stock'}</p>
+ <div class="row"><button class="btn" ${p.stock<1?'disabled':''} id="add">Add to cart</button><button class="btn o" id="wl">♡ Wishlist</button></div><div class="assure"><span>◆ Free insured shipping</span><span>◆ BIS hallmarked · certificate included</span><span>◆ 30-day exchange</span></div></div></div>`;
+ $('#add').onclick=()=>{const i=S.cart.find(x=>x.id===p.id);if(i){if(i.qty<p.stock)i.qty++}else S.cart.push({id:p.id,name:p.name,price:p.price,img:p.images[0],qty:1,stock:p.stock});save();toast('Added to cart')};
+ $('#wl').onclick=async()=>{if(!S.user)return location.hash='#/login';try{await api('/wishlist/'+p.id,{method:'POST'});toast('Saved to wishlist')}catch(e){toast(e.message,1)}}};
+P.cart=()=>{const t=S.cart.reduce((a,i)=>a+i.price*i.qty,0);app.innerHTML=`<h2>Your cart</h2>`+(S.cart.length?`<div class="tw"><table>${S.cart.map((i,k)=>`<tr><td><img src="${i.img}" width="56"></td><td>${esc(i.name)}<div class="price">${inr(i.price)}</div></td><td><input type="number" min="1" max="${i.stock}" value="${i.qty}" style="width:70px" onchange="S.cart[${k}].qty=Math.max(1,Math.min(${i.stock},+this.value||1));save();P.cart()"></td><td><button class="btn s d" onclick="S.cart.splice(${k},1);save();P.cart()">Remove</button></td></tr>`).join('')}</table></div><h3 style="margin-top:16px">Total: ${inr(t)}</h3><a class="btn" href="#/checkout">Checkout</a>`:'<p>Your cart is empty.</p>')};
+let pending=null;
+P.checkout=()=>{if(need())return;if(!S.cart.length)return location.hash='#/cart';const t=S.cart.reduce((a,i)=>a+i.price*i.qty,0);
+ app.innerHTML=`<h2>Checkout · ${inr(t)}</h2><form id="f" class="form"><h3>Delivery address</h3><label>Full name</label><input name="name" value="${esc(S.user.name)}" required><label>Phone</label><input name="phone" required><label>Address</label><input name="line" required><div class="two"><div><label>City</label><input name="city" required></div><div><label>PIN</label><input name="pin" required></div></div>
+ <h3 style="margin-top:20px">Payment <span class="mute">(test mode)</span></h3><p class="mute">Success: 4242 4242 4242 4242 · Decline: 4000 0000 0000 0002 · any future expiry, any CVV.</p><label>Card number</label><input name="card" inputmode="numeric" placeholder="4242 4242 4242 4242" required><div class="two"><div><label>Expiry</label><input name="exp" placeholder="MM/YY" required></div><div><label>CVV</label><input name="cvv" inputmode="numeric" required></div></div><br><button class="btn" id="pay">Pay ${inr(t)}</button></form>`;
+ $('#f').onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target)),b=$('#pay');b.disabled=true;
+  try{if(!pending)pending=await api('/orders',{method:'POST',body:{items:S.cart.map(i=>({id:i.id,qty:i.qty})),address:d}});
+   const o=await api(`/orders/${pending.id}/pay`,{method:'POST',body:d});pending=null;S.cart=[];save();location.hash='#/order/'+o.id}catch(x){toast(x.message,1);b.disabled=false}}};
+P.order=async id=>{if(need())return;const o=await api('/orders/'+id);app.innerHTML=`<div class="card pad form"><h2>✓ Thank you, order #${o.id} confirmed</h2><p>Payment: ${o.payment_status} · Status: ${o.status}</p><p>Ref: ${esc(o.payment_ref)}</p>${o.items.map(i=>`<div>${esc(i.name)} × ${i.qty}</div>`).join('')}<h3>${inr(o.total)}</h3><a class="btn" href="#/orders">My orders</a></div>`};
+P.orders=async()=>{if(need())return;const l=await api('/orders');app.innerHTML=`<h2>Order history</h2>`+(l.map(o=>`<div class="card pad" style="margin-bottom:12px"><b>#${o.id}</b> · ${new Date(o.created_at+'Z').toLocaleDateString()} · <span class="hl">${o.status}</span> · ${o.payment_status}<div class="mute">${o.items.map(i=>esc(i.name)+' ×'+i.qty).join(', ')}</div><b>${inr(o.total)}</b></div>`).join('')||'<p>No orders yet.</p>')};
+P.wishlist=async()=>{
+ if(need())return;
+ try{
+  const l=await api('/wishlist');
+  app.innerHTML=`<h2>My Wishlist</h2><div class="grid">${l.map(p=>`<div class="wish-item" style="display:flex;flex-direction:column;gap:12px;min-width:0">${card(p)}<button type="button" class="btn s d remove-wishlist" data-id="${p.id}" style="width:100%">Remove from Wishlist</button></div>`).join('')||'<p>Nothing saved yet.</p>'}</div>`;
+  document.querySelectorAll('.remove-wishlist').forEach(btn=>{
+   btn.onclick=async()=>{
+    const id=btn.dataset.id;
+    if(!id)return toast('Unable to identify this wishlist item.',1);
+    btn.disabled=true;
+    btn.textContent='Removing…';
+    try{
+     await api('/wishlist/'+encodeURIComponent(id),{method:'DELETE'});
+     toast('Product removed from wishlist');
+     await P.wishlist();
+    }catch(e){
+     toast(e.message,1);
+     btn.disabled=false;
+     btn.textContent='Remove from Wishlist';
+    }
+   };
+  });
+ }catch(e){
+  app.innerHTML='<h2>My Wishlist</h2><p>Unable to load wishlist. Please try again.</p>';
+  toast(e.message,1);
+ }
+};
+const fl=(n,t,l,ac)=>`<div class="fl"><input name="${n}" type="${t}" placeholder=" " autocomplete="${ac}" required><label>${l}</label></div>`;
+const auth=reg=>{const A=(h,n,v)=>`/ph/${h}/${encodeURIComponent(n)}/${v}`;
+ app.innerHTML=`<section class="auth"><aside class="aside"><div class="stack"><img src="${A(45,'Temple Lakshmi Necklace',1)}" alt=""><img src="${A(195,'Solitaire Engagement Ring',3)}" alt=""></div><div class="eyebrow" style="position:relative">Aurelia Members</div><h2>${reg?'Begin your<br><em>own heirloom story.</em>':'Welcome back to<br><em>timeless elegance.</em>'}</h2><ul><li>Save your wishlist across devices</li><li>Track every order, step by step</li><li>Early access to festive collections</li></ul></aside>
+ <div class="pane"><form id="f" class="af" novalidate><div class="eyebrow">${reg?'Create account':'Sign in'}</div><h1>${reg?'Join Aurelia':'Welcome back'}</h1><p class="mute">${reg?'Create your account in under a minute.':'Sign in to continue to your jewellery box.'}</p>
+ ${reg?fl('name','text','Full name','name'):''}${fl('email','email','Email address','email')}
+ <div class="fl"><input id="pw" name="password" type="password" placeholder=" " autocomplete="${reg?'new-password':'current-password'}" required><label>Password</label><button type="button" class="eye" id="eye">Show</button></div>
+ ${reg?'<div class="meter"><i id="mb"></i></div><div class="mute" id="mt" style="margin-top:6px">Use 8+ characters with letters and numbers</div>':''}
+ <div class="ferr" id="fe" role="alert"></div><button class="btn wide" id="sb">${reg?'Create account':'Sign in'}</button>
+ ${reg?'':'<div class="demo"><span>Try a demo account:</span><button type="button" class="chip" data-e="customer@jewel.test" data-p="Customer@123">Customer</button><button type="button" class="chip" data-e="admin@jewel.test" data-p="Admin@123">Admin</button></div>'}
+ <p class="alt">${reg?'Already a member?':'New to Aurelia?'} <a href="#/${reg?'login':'register'}">${reg?'Sign in':'Create an account'}</a></p></form></div></section>`;
+ const f=$('#f'),pw=$('#pw'),fe=$('#fe');
+ $('#eye').onclick=e=>{const s=pw.type==='password';pw.type=s?'text':'password';e.target.textContent=s?'Hide':'Show'};
+ document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{f.email.value=c.dataset.e;pw.value=c.dataset.p;fe.textContent='';f.querySelectorAll('input').forEach(i=>i.dispatchEvent(new Event('input')))});
+ if(reg)pw.oninput=()=>{const v=pw.value,s=[v.length>=8,/[a-z]/i.test(v)&&/\d/.test(v),/[A-Z]/.test(v)&&/[^A-Za-z0-9]/.test(v),v.length>=12].filter(Boolean).length;
+  $('#mb').style.width=s*25+'%';$('#mb').style.background=['#b3261e','#b3261e','#d98e04','#6a9a2e','#2e8b57'][s];$('#mt').textContent=v?['Too weak','Weak','Fair','Good','Excellent'][s]:'Use 8+ characters with letters and numbers'};
+ f.onsubmit=async e=>{e.preventDefault();fe.textContent='';const d=Object.fromEntries(new FormData(f)),b=$('#sb'),t=b.textContent;
+  if(reg&&(d.name||'').trim().length<2)return fe.textContent='Please enter your full name.';
+  if(!/^\S+@\S+\.\S+$/.test(d.email||''))return fe.textContent='Please enter a valid email address.';
+  if(!d.password)return fe.textContent='Please enter your password.';
+  b.disabled=true;b.textContent='Please wait…';
+  try{const r=await api('/auth/'+(reg?'register':'login'),{method:'POST',body:d});S.tok=localStorage.tok=r.token;S.user=r.user;localStorage.user=JSON.stringify(r.user);header();toast('Welcome, '+r.user.name.split(' ')[0]);location.hash=r.user.role==='admin'?'#/admin':'#/'}
+  catch(x){fe.textContent=x.message;b.disabled=false;b.textContent=t}}};
+P.login=()=>auth(0);P.register=()=>auth(1);
+// ---- admin ----
+const tabs=t=>`<div class="tabs">${['dashboard','products','categories','orders','customers'].map(x=>`<a href="#/admin/${x}" class="${x===t?'on':''}">${x}</a>`).join('')}</div>`;
+P.admin=async(tab='dashboard',id)=>{if(need('admin'))return;let h=`<h2>Admin dashboard</h2>`+tabs(tab);
+ if(tab==='dashboard'){const r=await api('/admin/reports');h+=`<div class="stats"><div class="card pad stat"><b>${inr(r.totals.revenue)}</b>Paid revenue</div><div class="card pad stat"><b>${r.totals.orders}</b>Orders</div><div class="card pad stat"><b>${r.customers}</b>Customers</div></div>
+  <div class="tw"><table><tr><th>Category</th><th>Units</th><th>Revenue</th></tr>${r.byCategory.map(c=>`<tr><td>${esc(c.name)}</td><td>${c.units}</td><td>${inr(c.revenue)}</td></tr>`).join('')}</table></div><h3 style="margin-top:20px">Top sellers</h3>${r.top.map(t=>`<div>${esc(t.name)} — ${t.units}</div>`).join('')||'<p class="mute">No paid orders yet.</p>'}<h3 style="margin-top:20px">Orders by status</h3>${r.byStatus.map(s=>`<span class="card pad" style="display:inline-block;margin-right:8px">${s.status}: ${s.n}</span>`).join('')}`}
+ if(tab==='categories'){
+  const c=await api('/admin/categories');
+  const e=id&&id!=='new'
+    ? c.find(x=>String(x.id)===String(id))
+    : null;
+
+  if(id==='new'){
+    app.innerHTML=h+`
+      <form id="cf" class="form">
+        <div class="eyebrow">Store organisation</div>
+        <h3>Add new category</h3>
+
+        <label>Category name</label>
+        <input name="name" maxlength="60"
+          placeholder="Enter category name" required>
+
+        <label>Description</label>
+        <textarea name="description" maxlength="200"
+          rows="4" placeholder="Enter description"></textarea>
+
+        <button class="btn" type="submit">Save category</button>
+        <a class="btn o" href="#/admin/categories">Cancel</a>
+        <div id="cferr" class="ferr" role="alert"></div>
+      </form>`;
+
+    $('#cf').onsubmit=async ev=>{
+      ev.preventDefault();
+
+      const f=new FormData(ev.target);
+      const b=ev.target.querySelector('button[type=submit]');
+      const err=$('#cferr');
+
+      const name=String(f.get('name')||'').trim();
+      const description=String(f.get('description')||'').trim();
+
+      if(name.length<2){
+        err.textContent='Category name must contain at least 2 characters.';
+        return;
+      }
+
+      b.disabled=true;
+
+      try{
+        await api('/admin/categories',{
+          method:'POST',
+          body:{name,description}
+        });
+
+        toast('Category added successfully');
+        location.hash='#/admin/categories';
+
+      }catch(x){
+        err.textContent=x.message;
+        b.disabled=false;
+      }
+    };
+
+    return;
+  }
+
+  if(id&&!e){
+    h+=`<p class="mute">Category not found.
+      <a class="hl" href="#/admin/categories">Back to categories</a>
+    </p>`;
+  }
+  else if(e){
+    app.innerHTML=h+`
+      <form id="cf" class="form">
+        <div class="eyebrow">Category management</div>
+        <h3>Edit category</h3>
+
+        <label>Category name</label>
+        <input name="name" maxlength="60"
+          value="${esc(e.name)}" required>
+
+        <label>Description</label>
+        <textarea name="description" maxlength="200"
+          rows="4">${esc(e.description||'')}</textarea>
+
+        <p class="mute">
+          Products assigned to this category remain linked to it.
+        </p>
+
+        <button class="btn" type="submit">Save changes</button>
+        <a class="btn o" href="#/admin/categories">Cancel</a>
+        <div id="cferr" class="ferr" role="alert"></div>
+      </form>`;
+
+    $('#cf').onsubmit=async ev=>{
+      ev.preventDefault();
+
+      const f=new FormData(ev.target);
+      const b=ev.target.querySelector('button[type=submit]');
+      const err=$('#cferr');
+
+      const name=String(f.get('name')||'').trim();
+      const description=String(f.get('description')||'').trim();
+
+      if(name.length<2){
+        err.textContent='Category name must contain at least 2 characters.';
+        return;
+      }
+
+      b.disabled=true;
+
+      try{
+        await api('/admin/categories/'+e.id,{
+          method:'PUT',
+          body:{name,description}
+        });
+
+        toast('Category updated successfully');
+        location.hash='#/admin/categories';
+
+      }catch(x){
+        err.textContent=x.message;
+        b.disabled=false;
+      }
+    };
+
+    return;
+  }
+
+  else{
+    h+=`
+      <div class="eyebrow">Store organisation</div>
+      <h3>Manage product categories</h3>
+
+      <p class="mute">
+        Add, rename and remove your jewellery product categories.
+      </p>
+
+      <a class="btn" href="#/admin/categories/new">
+        + Add category
+      </a>
+
+      <br><br>
+
+      <div class="tw">
+        <table>
+          <tr>
+            <th>Category</th>
+            <th>Description</th>
+            <th>Products</th>
+            <th>Actions</th>
+          </tr>
+
+          ${c.map(x=>`
+            <tr>
+              <td><b>${esc(x.name)}</b></td>
+              <td>${esc(x.description||'—')}</td>
+              <td>${x.product_count}</td>
+              <td>
+                <a class="btn s o"
+                  href="#/admin/categories/${x.id}">
+                  Edit
+                </a>
+
+                <button class="btn s d remove-category"
+                  type="button"
+                  data-id="${x.id}"
+                  data-name="${esc(x.name)}"
+                  ${x.product_count>0?'disabled title="Move or delete assigned products first"':''}>
+                  Remove
+                </button>
+              </td>
+            </tr>
+          `).join('')||`
+            <tr><td colspan="4">No categories found.</td></tr>
+          `}
+        </table>
+      </div>`;
+
+    app.innerHTML=h;
+
+    document.querySelectorAll('.remove-category').forEach(btn=>{
+      btn.onclick=async()=>{
+        const id=btn.dataset.id;
+        const name=btn.dataset.name;
+
+        if(!confirm(`Remove category "${name}"? This action cannot be undone.`)){
+          return;
+        }
+
+        btn.disabled=true;
+
+        try{
+          await api('/admin/categories/'+id,{
+            method:'DELETE'
+          });
+
+          toast('Category removed successfully');
+          await P.admin('categories');
+
+        }catch(x){
+          toast(x.message,1);
+          btn.disabled=false;
+        }
+      };
+    });
+
+    return;
+  }
+}
+
+ if(tab==='products'){const[l,c]=await Promise.all([api('/products'),api('/categories')]);const e=id==='new'?{images:[]}:l.find(p=>p.id==id);
+  if(e)return app.innerHTML=h+`<form id="pf" class="form"><label>Name</label><input name="name" value="${esc(e.name)}" required><label>Category</label><select name="category_id">${c.map(x=>`<option value="${x.id}" ${x.id==e.category_id?'selected':''}>${esc(x.name)}</option>`).join('')}</select><div class="two"><div><label>Price (₹)</label><input name="price" type="number" min="0" value="${e.price??''}" required></div><div><label>Stock</label><input name="stock" type="number" min="0" value="${e.stock??10}" required></div></div><label>Material</label><input name="material" value="${esc(e.material)}"><label>Description</label><textarea name="description" rows="4">${esc(e.description)}</textarea>
+   <label>Current images (untick to remove)</label>${e.images.map(i=>`<label><input type="checkbox" class="keep" value="${i}" checked style="width:auto"> <img src="${i}" width="40"></label>`).join('')}<label>Upload real photos (JPG/PNG/WEBP, max 6). The first one becomes the main image and replaces the illustration.</label><input type="file" name="images" accept="image/*" multiple><br><button class="btn">Save</button> <a class="btn o" href="#/admin/products">Cancel</a></form>`,
+   $('#pf').onsubmit=async ev=>{ev.preventDefault();const f=new FormData(ev.target);f.append('keep',JSON.stringify([...document.querySelectorAll('.keep:checked')].map(x=>x.value)));try{await api(e.id?'/admin/products/'+e.id:'/admin/products',{method:e.id?'PUT':'POST',body:f});toast('Saved');location.hash='#/admin/products'}catch(x){toast(x.message,1)}};
+  h+=`<a class="btn" href="#/admin/products/new">+ Add product</a><br><br><div class="tw"><table><tr><th></th><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th></th></tr>${l.map(p=>`<tr><td><img src="${p.images[0]||''}" width="40"></td><td>${esc(p.name)}</td><td>${esc(p.category_name)}</td><td>${inr(p.price)}</td><td>${p.stock}</td><td><a class="btn s o" href="#/admin/products/${p.id}">Edit</a> <button class="btn s d" onclick="delP(${p.id})">Delete</button></td></tr>`).join('')}</table></div>`}
+ if(tab==='orders'){const l=await api('/admin/orders');h+=`<div class="tw"><table><tr><th>#</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th></tr>${l.map(o=>`<tr><td>${o.id}</td><td>${esc(o.customer)}<div class="mute">${esc(o.address.city)}, ${esc(o.address.phone)}</div></td><td>${o.items.map(i=>esc(i.name)+'×'+i.qty).join('<br>')}</td><td>${inr(o.total)}</td><td>${o.payment_status}</td><td><select onchange="setSt(${o.id},this.value)">${['Pending','Confirmed','Shipped','Delivered','Cancelled'].map(s=>`<option ${s===o.status?'selected':''}>${s}</option>`).join('')}</select></td></tr>`).join('')}</table></div>`}
+ if(tab==='customers'){const l=await api('/admin/customers');h+=`<div class="tw"><table><tr><th>Name</th><th>Email</th><th>Joined</th><th>Orders</th><th>Spent</th></tr>${l.map(u=>`<tr><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td>${u.created_at.slice(0,10)}</td><td>${u.orders}</td><td>${inr(u.spent)}</td></tr>`).join('')}</table></div>`}
+ app.innerHTML=h};
+window.delP=async id=>{if(confirm('Delete this product?')){try{await api('/admin/products/'+id,{method:'DELETE'});route()}catch(e){toast(e.message,1)}}};
+window.setSt=async(id,s)=>{try{await api(`/admin/orders/${id}/status`,{method:'PUT',body:{status:s}});toast('Status updated')}catch(e){toast(e.message,1)}};
+async function route(){const[,pg='home',a,b]=location.hash.slice(1).split('/');window.scrollTo(0,0);try{await(P[pg||'home']||P.home)(a,b)}catch(e){app.innerHTML=`<p style="color:var(--err)">${esc(e.message)}</p>`}}
+const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.1}),_r=route;
+route=async function(){document.body.classList.remove('menu');$('#sbar').classList.remove('open');header();await _r();document.body.classList.add('rvon');document.querySelectorAll('.rv').forEach(e=>io.observe(e));setTimeout(()=>document.querySelectorAll('.rv').forEach(e=>e.classList.add('in')),2500)};
+$('#hsr').onsubmit=e=>{e.preventDefault();const v=e.target.querySelector('input').value.trim();if(v){e.target.reset();location.hash='#/shop/all/'+encodeURIComponent(v)}};
+$('#sx').onclick=()=>$('#sbar').classList.remove('open');$('#bg').onclick=()=>document.body.classList.toggle('menu');
+const MSG=['Free insured shipping on every order','BIS hallmarked gold · certified diamonds','30-day exchange · lifetime care'];let mi=0;const st=document.querySelector('.strip');st.textContent=MSG[0];
+setInterval(()=>{st.style.opacity=0;setTimeout(()=>{st.textContent=MSG[++mi%MSG.length];st.style.opacity=1},450)},4200);
+addEventListener('scroll',()=>$('#hd').classList.toggle('sm',scrollY>40),{passive:true});
+document.addEventListener('click',e=>{const b=e.target.closest('.addc');if(!b)return;const p=PR[b.dataset.id];if(!p)return;const i=S.cart.find(x=>x.id===p.id);if(i){if(i.qty<p.stock)i.qty++}else S.cart.push({id:p.id,name:p.name,price:p.price,img:p.images[0],qty:1,stock:p.stock});save();toast('Added to cart')});
+addEventListener('hashchange',route);header();route();
+</script></body></html>
