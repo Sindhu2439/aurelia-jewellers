@@ -8,6 +8,7 @@ const multer = require('multer');
 const rateLimit = require('express-rate-limit');
 const path = require('path');
 const fs = require('fs');
+const cloudinary = require('cloudinary').v2;
 const db = require('./db');
 
 if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
@@ -16,8 +17,36 @@ if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
 
 const SECRET = process.env.JWT_SECRET;
 const PORT = process.env.PORT || 3001;
-
 const app = express();
+
+// CLOUDINARY CONFIGURATION
+
+const cloudinaryValues = [
+  process.env.CLOUDINARY_CLOUD_NAME,
+  process.env.CLOUDINARY_API_KEY,
+  process.env.CLOUDINARY_API_SECRET
+];
+
+const cloudinaryConfigured = cloudinaryValues.every(Boolean);
+const cloudinaryPartiallyConfigured =
+  cloudinaryValues.some(Boolean) && !cloudinaryConfigured;
+
+if (cloudinaryPartiallyConfigured) {
+  throw new Error('Please configure all three Cloudinary environment variables');
+}
+
+if (cloudinaryConfigured) {
+  cloudinary.config({
+    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+    api_key: process.env.CLOUDINARY_API_KEY,
+    api_secret: process.env.CLOUDINARY_API_SECRET,
+    secure: true
+  });
+
+  console.log('Cloudinary image storage enabled');
+} else {
+  console.log('Cloudinary not configured. Using local image storage.');
+}
 
 app.use(express.json({ limit: '100kb' }));
 
@@ -50,31 +79,78 @@ const registerLimiter = rateLimit({
 const upDir = path.join(__dirname, 'uploads');
 fs.mkdirSync(upDir, { recursive: true });
 
-const upload = multer({
-  storage: multer.diskStorage({
-    destination: upDir,
-    filename: (r, f, cb) =>
-      cb(
-        null,
-        Date.now() +
-          '-' +
-          Math.random().toString(36).slice(2, 8) +
-          path.extname(f.originalname).toLowerCase()
-      )
-  }),
-  limits: { fileSize: 3e6, files: 6 },
-  fileFilter: (r, f, cb) =>
+const localStorage = multer.diskStorage({
+  destination: upDir,
+  filename: (req, file, cb) => {
     cb(
-      /^image\/(jpeg|png|webp)$/.test(f.mimetype)
-        ? null
-        : new Error('Only JPG/PNG/WEBP images allowed')
-    )
+      null,
+      Date.now() +
+        '-' +
+        Math.random().toString(36).slice(2, 8) +
+        path.extname(file.originalname).toLowerCase()
+    );
+  }
 });
 
-const bad = (m, c = 400) => {
-  const e = new Error(m);
-  e.status = c;
-  throw e;
+const upload = multer({
+  storage: cloudinaryConfigured
+    ? multer.memoryStorage()
+    : localStorage,
+  limits: {
+    fileSize: 3e6,
+    files: 6
+  },
+  fileFilter: (req, file, cb) => {
+    if (/^image\/(jpeg|png|webp)$/.test(file.mimetype)) {
+      return cb(null, true);
+    }
+
+    cb(new Error('Only JPG/PNG/WEBP images allowed'));
+  }
+});
+
+// UPLOAD IMAGES TO CLOUDINARY
+
+const saveUploadedImages = async (req, res, next) => {
+  if (!cloudinaryConfigured || !req.files || !req.files.length) {
+    return next();
+  }
+
+  try {
+    const results = await Promise.all(
+      req.files.map(file =>
+        new Promise((resolve, reject) => {
+          const stream = cloudinary.uploader.upload_stream(
+            {
+              folder: 'aurelia-jewellers/products',
+              resource_type: 'image'
+            },
+            (error, result) => {
+              if (error) {
+                return reject(error);
+              }
+
+              resolve(result);
+            }
+          );
+
+          stream.end(file.buffer);
+        })
+      )
+    );
+
+    req.cloudinaryImages = results;
+
+    next();
+  } catch (error) {
+    next(error);
+  }
+};
+
+const bad = (message, status = 400) => {
+  const error = new Error(message);
+  error.status = status;
+  throw error;
 };
 
 // AUTHENTICATION
@@ -99,59 +175,71 @@ const auth = role => (req, res, next) => {
   next();
 };
 
-const sign = u => ({
+const sign = user => ({
   token: jwt.sign(
-    { id: u.id, role: u.role, name: u.name },
+    {
+      id: user.id,
+      role: user.role,
+      name: user.name
+    },
     SECRET,
     { expiresIn: '7d' }
   ),
   user: {
-    id: u.id,
-    name: u.name,
-    email: u.email,
-    role: u.role
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    role: user.role
   }
 });
 
 // HELPERS
 
-const HUE = { gold: 45, silver: 210, diamond: 195 };
+const HUE = {
+  gold: 45,
+  silver: 210,
+  diamond: 195
+};
 
-const prod = p => {
-  if (!p) return p;
+const prod = product => {
+  if (!product) return product;
 
-  let im = JSON.parse(p.images);
+  let images = JSON.parse(product.images);
 
-  if (!im.length) {
-    im = [1, 2, 3].map(
-      i => `/ph/${HUE[p.category] || 45}/${encodeURIComponent(p.name)}/${i}`
+  if (!images.length) {
+    images = [1, 2, 3].map(
+      i =>
+        `/ph/${HUE[product.category] || 45}/${encodeURIComponent(product.name)}/${i}`
     );
   }
 
-  return { ...p, images: im };
+  return {
+    ...product,
+    images
+  };
 };
 
-const str = (v, min, max, label) => {
-  v = String(v ?? '').trim();
+const str = (value, min, max, label) => {
+  value = String(value ?? '').trim();
 
-  if (v.length < min || v.length > max) {
+  if (value.length < min || value.length > max) {
     bad(`${label} must be ${min}-${max} characters`);
   }
 
-  return v;
+  return value;
 };
 
-const num = (v, label, min = 0) => {
-  v = Number(v);
+const num = (value, label, min = 0) => {
+  value = Number(value);
 
-  if (!Number.isFinite(v) || v < min) {
+  if (!Number.isFinite(value) || value < min) {
     bad(`${label} is invalid`);
   }
 
-  return v;
+  return value;
 };
 
-// Generate a URL-friendly category slug.
+// CATEGORY SLUG
 
 const makeSlug = name => {
   const slug = name
@@ -175,27 +263,33 @@ const PH = path.join(__dirname, 'public', 'photos');
 
 fs.mkdirSync(PH, { recursive: true });
 
-app.get('/ph/:hue/:label/:n', (q, r) => {
-  const slug = q.params.label
+app.get('/ph/:hue/:label/:n', (req, res) => {
+  const slug = req.params.label
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
 
-  const n = Math.min(3, Math.max(1, parseInt(q.params.n) || 1));
+  const n = Math.min(
+    3,
+    Math.max(1, parseInt(req.params.n) || 1)
+  );
 
-  for (const b of [`${slug}-${n}`, slug]) {
-    for (const e of ['jpg', 'jpeg', 'png', 'webp']) {
-      const f = path.join(PH, b + '.' + e);
+  for (const base of [`${slug}-${n}`, slug]) {
+    for (const extension of ['jpg', 'jpeg', 'png', 'webp']) {
+      const file = path.join(PH, base + '.' + extension);
 
-      if (fs.existsSync(f)) {
-        return r.set('Cache-Control', 'no-cache').sendFile(f);
+      if (fs.existsSync(file)) {
+        return res
+          .set('Cache-Control', 'no-cache')
+          .sendFile(file);
       }
     }
   }
 
-  r.set('Cache-Control', 'public,max-age=60')
+  res
+    .set('Cache-Control', 'public,max-age=60')
     .type('svg')
-    .send(art(q.params.label, parseInt(q.params.hue) || 45, n));
+    .send(art(req.params.label, parseInt(req.params.hue) || 45, n));
 });
 
 app.use('/uploads', express.static(upDir));
@@ -203,19 +297,19 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 // AUTHENTICATION ROUTES
 
-app.post('/api/auth/register', registerLimiter, (q, r) => {
-  const name = str(q.body.name, 2, 60, 'Name');
-  const email = str(q.body.email, 5, 100, 'Email').toLowerCase();
-  const pw = String(q.body.password || '');
+app.post('/api/auth/register', registerLimiter, (req, res) => {
+  const name = str(req.body.name, 2, 60, 'Name');
+  const email = str(req.body.email, 5, 100, 'Email').toLowerCase();
+  const password = String(req.body.password || '');
 
   if (!/^\S+@\S+\.\S+$/.test(email)) {
     bad('Enter a valid email');
   }
 
   if (
-    pw.length < 8 ||
-    !/\d/.test(pw) ||
-    !/[a-zA-Z]/.test(pw)
+    password.length < 8 ||
+    !/\d/.test(password) ||
+    !/[a-zA-Z]/.test(password)
   ) {
     bad('Password needs 8+ characters with letters and numbers');
   }
@@ -226,29 +320,35 @@ app.post('/api/auth/register', registerLimiter, (q, r) => {
 
   const id = db.prepare(
     'INSERT INTO users(name,email,password) VALUES(?,?,?)'
-  ).run(name, email, bcrypt.hashSync(pw, 10)).lastInsertRowid;
+  ).run(name, email, bcrypt.hashSync(password, 10)).lastInsertRowid;
 
-  r.json(sign(db.prepare('SELECT * FROM users WHERE id=?').get(id)));
+  res.json(sign(db.prepare('SELECT * FROM users WHERE id=?').get(id)));
 });
 
-app.post('/api/auth/login', loginLimiter, (q, r) => {
-  const u = db.prepare('SELECT * FROM users WHERE email=?')
-    .get(String(q.body.email || '').trim().toLowerCase());
+app.post('/api/auth/login', loginLimiter, (req, res) => {
+  const user = db.prepare(
+    'SELECT * FROM users WHERE email=?'
+  ).get(String(req.body.email || '').trim().toLowerCase());
 
-  if (!u || !bcrypt.compareSync(String(q.body.password || ''), u.password)) {
+  if (
+    !user ||
+    !bcrypt.compareSync(String(req.body.password || ''), user.password)
+  ) {
     bad('Invalid email or password', 401);
   }
 
-  r.json(sign(u));
+  res.json(sign(user));
 });
 
 // CATALOGUE
 
-app.get('/api/categories', (q, r) =>
-  r.json(db.prepare('SELECT * FROM categories ORDER BY id').all())
-);
+app.get('/api/categories', (req, res) => {
+  res.json(
+    db.prepare('SELECT * FROM categories ORDER BY id').all()
+  );
+});
 
-app.get('/api/products', (q, r) => {
+app.get('/api/products', (req, res) => {
   let sql = `
     SELECT p.*,c.slug category,c.name category_name
     FROM products p
@@ -256,112 +356,114 @@ app.get('/api/products', (q, r) => {
     WHERE 1=1
   `;
 
-  const a = [];
+  const values = [];
 
-  if (q.query.category) {
+  if (req.query.category) {
     sql += ' AND c.slug=?';
-    a.push(q.query.category);
+    values.push(req.query.category);
   }
 
   for (
-    const w of String(q.query.q || '')
+    const word of String(req.query.q || '')
       .trim()
       .split(/\s+/)
       .filter(Boolean)
       .slice(0, 6)
   ) {
     sql += ' AND (p.name LIKE ? OR p.description LIKE ? OR p.material LIKE ? OR c.name LIKE ?)';
-    a.push(...Array(4).fill(`%${w}%`));
+    values.push(...Array(4).fill(`%${word}%`));
   }
 
-  if (q.query.min) {
+  if (req.query.min) {
     sql += ' AND p.price>=?';
-    a.push(+q.query.min || 0);
+    values.push(+req.query.min || 0);
   }
 
-  if (q.query.max) {
+  if (req.query.max) {
     sql += ' AND p.price<=?';
-    a.push(+q.query.max || 1e12);
+    values.push(+req.query.max || 1e12);
   }
 
   sql += {
     price_asc: ' ORDER BY p.price ASC',
     price_desc: ' ORDER BY p.price DESC',
     name: ' ORDER BY p.name'
-  }[q.query.sort] || ' ORDER BY p.id DESC';
+  }[req.query.sort] || ' ORDER BY p.id DESC';
 
-  r.json(db.prepare(sql).all(...a).map(prod));
+  res.json(db.prepare(sql).all(...values).map(prod));
 });
 
-app.get('/api/products/:id', (q, r) => {
-  const p = db.prepare(`
+app.get('/api/products/:id', (req, res) => {
+  const product = db.prepare(`
     SELECT p.*,c.slug category,c.name category_name
     FROM products p
     JOIN categories c ON c.id=p.category_id
     WHERE p.id=?
-  `).get(q.params.id);
+  `).get(req.params.id);
 
-  if (!p) bad('Product not found', 404);
+  if (!product) bad('Product not found', 404);
 
-  r.json(prod(p));
+  res.json(prod(product));
 });
 
 // WISHLIST
 
-app.get('/api/wishlist', auth(), (q, r) =>
-  r.json(
+app.get('/api/wishlist', auth(), (req, res) => {
+  res.json(
     db.prepare(`
       SELECT p.*,c.slug category
       FROM wishlist w
       JOIN products p ON p.id=w.product_id
       JOIN categories c ON c.id=p.category_id
       WHERE w.user_id=?
-    `).all(q.user.id).map(prod)
-  )
-);
+    `).all(req.user.id).map(prod)
+  );
+});
 
-app.post('/api/wishlist/:id', auth(), (q, r) => {
-  if (!db.prepare('SELECT 1 FROM products WHERE id=?').get(q.params.id)) {
+app.post('/api/wishlist/:id', auth(), (req, res) => {
+  if (!db.prepare('SELECT 1 FROM products WHERE id=?').get(req.params.id)) {
     bad('Product not found', 404);
   }
 
   db.prepare('INSERT OR IGNORE INTO wishlist VALUES(?,?)')
-    .run(q.user.id, q.params.id);
+    .run(req.user.id, req.params.id);
 
-  r.json({ ok: true });
+  res.json({ ok: true });
 });
 
-app.delete('/api/wishlist/:id', auth(), (q, r) => {
+app.delete('/api/wishlist/:id', auth(), (req, res) => {
   db.prepare('DELETE FROM wishlist WHERE user_id=? AND product_id=?')
-    .run(q.user.id, q.params.id);
+    .run(req.user.id, req.params.id);
 
-  r.json({ ok: true });
+  res.json({ ok: true });
 });
 
 // ORDERS
 
-const withItems = o =>
-  o && {
-    ...o,
-    address: JSON.parse(o.address),
-    items: db.prepare('SELECT * FROM order_items WHERE order_id=?').all(o.id)
+const withItems = order =>
+  order && {
+    ...order,
+    address: JSON.parse(order.address),
+    items: db.prepare(
+      'SELECT * FROM order_items WHERE order_id=?'
+    ).all(order.id)
   };
 
-app.post('/api/orders', auth(), (q, r) => {
-  const items = q.body.items;
+app.post('/api/orders', auth(), (req, res) => {
+  const items = req.body.items;
 
   if (!Array.isArray(items) || !items.length) {
     bad('Cart is empty');
   }
 
-  const ad = q.body.address || {};
+  const addressData = req.body.address || {};
 
   const address = {
-    name: str(ad.name, 2, 60, 'Name'),
-    phone: str(ad.phone, 10, 15, 'Phone'),
-    line: str(ad.line, 5, 200, 'Address'),
-    city: str(ad.city, 2, 60, 'City'),
-    pin: str(ad.pin, 4, 10, 'PIN code')
+    name: str(addressData.name, 2, 60, 'Name'),
+    phone: str(addressData.phone, 10, 15, 'Phone'),
+    line: str(addressData.line, 5, 200, 'Address'),
+    city: str(addressData.city, 2, 60, 'City'),
+    pin: str(addressData.pin, 4, 10, 'PIN code')
   };
 
   if (!/^\+?\d{10,14}$/.test(address.phone)) {
@@ -371,60 +473,67 @@ app.post('/api/orders', auth(), (q, r) => {
   const id = db.transaction(() => {
     let total = 0;
 
-    const rows = items.map(i => {
-      const p = db.prepare('SELECT * FROM products WHERE id=?').get(i.id);
-      const qty = Math.floor(num(i.qty, 'Quantity', 1));
+    const rows = items.map(item => {
+      const product = db.prepare(
+        'SELECT * FROM products WHERE id=?'
+      ).get(item.id);
 
-      if (!p) bad('A product in your cart no longer exists');
-      if (p.stock < qty) bad(`Only ${p.stock} left of ${p.name}`);
+      const qty = Math.floor(num(item.qty, 'Quantity', 1));
 
-      total += p.price * qty;
+      if (!product) bad('A product in your cart no longer exists');
+      if (product.stock < qty) {
+        bad(`Only ${product.stock} left of ${product.name}`);
+      }
 
-      return { p, qty };
+      total += product.price * qty;
+
+      return { product, qty };
     });
 
-    const oid = db.prepare(
+    const orderId = db.prepare(
       'INSERT INTO orders(user_id,total,address) VALUES(?,?,?)'
-    ).run(q.user.id, total, JSON.stringify(address)).lastInsertRowid;
+    ).run(req.user.id, total, JSON.stringify(address)).lastInsertRowid;
 
-    for (const { p, qty } of rows) {
+    for (const { product, qty } of rows) {
       db.prepare(`
         INSERT INTO order_items(order_id,product_id,name,price,qty)
         VALUES(?,?,?,?,?)
-      `).run(oid, p.id, p.name, p.price, qty);
+      `).run(orderId, product.id, product.name, product.price, qty);
 
       db.prepare('UPDATE products SET stock=stock-? WHERE id=?')
-        .run(qty, p.id);
+        .run(qty, product.id);
     }
 
-    return oid;
+    return orderId;
   })();
 
-  r.json(withItems(db.prepare('SELECT * FROM orders WHERE id=?').get(id)));
+  res.json(
+    withItems(db.prepare('SELECT * FROM orders WHERE id=?').get(id))
+  );
 });
 
 // TEST-MODE PAYMENT
 // This is not a real payment gateway.
 
-app.post('/api/orders/:id/pay', auth(), (q, r) => {
-  const o = db.prepare(
+app.post('/api/orders/:id/pay', auth(), (req, res) => {
+  const order = db.prepare(
     'SELECT * FROM orders WHERE id=? AND user_id=?'
-  ).get(q.params.id, q.user.id);
+  ).get(req.params.id, req.user.id);
 
-  if (!o) bad('Order not found', 404);
-  if (o.payment_status === 'Paid') bad('Already paid');
+  if (!order) bad('Order not found', 404);
+  if (order.payment_status === 'Paid') bad('Already paid');
 
-  const card = String(q.body.card || '').replace(/\s/g, '');
+  const card = String(req.body.card || '').replace(/\s/g, '');
 
   if (!/^\d{16}$/.test(card)) {
     bad('Enter a 16-digit card number');
   }
 
-  if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(q.body.exp || '')) {
+  if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(req.body.exp || '')) {
     bad('Expiry must be MM/YY');
   }
 
-  if (!/^\d{3}$/.test(q.body.cvv || '')) {
+  if (!/^\d{3}$/.test(req.body.cvv || '')) {
     bad('CVV must be 3 digits');
   }
 
@@ -440,109 +549,146 @@ app.post('/api/orders/:id/pay', auth(), (q, r) => {
     UPDATE orders
     SET payment_status='Paid',status='Confirmed',payment_ref=?
     WHERE id=?
-  `).run('TEST-' + Date.now(), o.id);
+  `).run('TEST-' + Date.now(), order.id);
 
-  r.json(withItems(db.prepare('SELECT * FROM orders WHERE id=?').get(o.id)));
+  res.json(
+    withItems(db.prepare('SELECT * FROM orders WHERE id=?').get(order.id))
+  );
 });
 
-app.get('/api/orders', auth(), (q, r) =>
-  r.json(
-    db.prepare('SELECT * FROM orders WHERE user_id=? ORDER BY id DESC')
-      .all(q.user.id).map(withItems)
-  )
-);
+app.get('/api/orders', auth(), (req, res) => {
+  res.json(
+    db.prepare(
+      'SELECT * FROM orders WHERE user_id=? ORDER BY id DESC'
+    ).all(req.user.id).map(withItems)
+  );
+});
 
-app.get('/api/orders/:id', auth(), (q, r) => {
-  const o = db.prepare(
+app.get('/api/orders/:id', auth(), (req, res) => {
+  const order = db.prepare(
     'SELECT * FROM orders WHERE id=? AND user_id=?'
-  ).get(q.params.id, q.user.id);
+  ).get(req.params.id, req.user.id);
 
-  if (!o) bad('Order not found', 404);
+  if (!order) bad('Order not found', 404);
 
-  r.json(withItems(o));
+  res.json(withItems(order));
 });
 
 // ADMIN
 
 const A = auth('admin');
 
-const prodBody = q => ({
-  category_id: num(q.body.category_id, 'Category', 1),
-  name: str(q.body.name, 2, 120, 'Name'),
-  description: str(q.body.description, 0, 2000, 'Description'),
-  material: str(q.body.material, 0, 80, 'Material'),
-  price: num(q.body.price, 'Price'),
-  stock: Math.floor(num(q.body.stock, 'Stock'))
+const prodBody = req => ({
+  category_id: num(req.body.category_id, 'Category', 1),
+  name: str(req.body.name, 2, 120, 'Name'),
+  description: str(req.body.description, 0, 2000, 'Description'),
+  material: str(req.body.material, 0, 80, 'Material'),
+  price: num(req.body.price, 'Price'),
+  stock: Math.floor(num(req.body.stock, 'Stock'))
 });
 
-const imgs = q => {
+// BUILD PRODUCT IMAGE LIST
+
+const imgs = req => {
   let keep = [];
 
   try {
-    keep = JSON.parse(q.body.keep || '[]');
+    keep = JSON.parse(req.body.keep || '[]');
   } catch {}
 
-  keep = keep.filter(x => typeof x === 'string');
+  keep = keep.filter(image => typeof image === 'string');
 
-  const real = [
-    ...(q.files || []).map(f => '/uploads/' + f.filename),
-    ...keep.filter(x => !x.startsWith('/ph/'))
-  ];
+  const uploaded = cloudinaryConfigured
+    ? (req.cloudinaryImages || []).map(image => image.secure_url)
+    : (req.files || []).map(file => '/uploads/' + file.filename);
+
+  const existing = keep.filter(
+    image => !image.startsWith('/ph/')
+  );
+
+  const real = [...uploaded, ...existing];
 
   return real.length ? real : keep;
 };
 
 // ADMIN PRODUCTS
 
-app.post('/api/admin/products', A, upload.array('images', 6), (q, r) => {
-  const b = prodBody(q);
+app.post(
+  '/api/admin/products',
+  A,
+  upload.array('images', 6),
+  saveUploadedImages,
+  (req, res) => {
+    const body = prodBody(req);
 
-  if (!db.prepare('SELECT 1 FROM categories WHERE id=?').get(b.category_id)) {
-    bad('Unknown category');
+    if (
+      !db.prepare('SELECT 1 FROM categories WHERE id=?')
+        .get(body.category_id)
+    ) {
+      bad('Unknown category');
+    }
+
+    const id = db.prepare(`
+      INSERT INTO products(category_id,name,description,material,price,stock,images)
+      VALUES(?,?,?,?,?,?,?)
+    `).run(
+      body.category_id,
+      body.name,
+      body.description,
+      body.material,
+      body.price,
+      body.stock,
+      JSON.stringify(imgs(req))
+    ).lastInsertRowid;
+
+    res.json({ id });
   }
+);
 
-  const id = db.prepare(`
-    INSERT INTO products(category_id,name,description,material,price,stock,images)
-    VALUES(?,?,?,?,?,?,?)
-  `).run(
-    b.category_id, b.name, b.description, b.material,
-    b.price, b.stock, JSON.stringify(imgs(q))
-  ).lastInsertRowid;
+app.put(
+  '/api/admin/products/:id',
+  A,
+  upload.array('images', 6),
+  saveUploadedImages,
+  (req, res) => {
+    const body = prodBody(req);
 
-  r.json({ id });
-});
+    if (
+      !db.prepare('SELECT 1 FROM categories WHERE id=?')
+        .get(body.category_id)
+    ) {
+      bad('Unknown category');
+    }
 
-app.put('/api/admin/products/:id', A, upload.array('images', 6), (q, r) => {
-  const b = prodBody(q);
+    const result = db.prepare(`
+      UPDATE products
+      SET category_id=?,name=?,description=?,material=?,price=?,stock=?,images=?
+      WHERE id=?
+    `).run(
+      body.category_id,
+      body.name,
+      body.description,
+      body.material,
+      body.price,
+      body.stock,
+      JSON.stringify(imgs(req)),
+      req.params.id
+    );
 
-  if (!db.prepare('SELECT 1 FROM categories WHERE id=?').get(b.category_id)) {
-    bad('Unknown category');
+    if (!result.changes) bad('Not found', 404);
+
+    res.json({ ok: true });
   }
+);
 
-  const x = db.prepare(`
-    UPDATE products
-    SET category_id=?,name=?,description=?,material=?,price=?,stock=?,images=?
-    WHERE id=?
-  `).run(
-    b.category_id, b.name, b.description, b.material,
-    b.price, b.stock, JSON.stringify(imgs(q)), q.params.id
-  );
-
-  if (!x.changes) bad('Not found', 404);
-
-  r.json({ ok: true });
-});
-
-app.delete('/api/admin/products/:id', A, (q, r) => {
-  db.prepare('DELETE FROM products WHERE id=?').run(q.params.id);
-  r.json({ ok: true });
+app.delete('/api/admin/products/:id', A, (req, res) => {
+  db.prepare('DELETE FROM products WHERE id=?').run(req.params.id);
+  res.json({ ok: true });
 });
 
 // ADMIN CATEGORY MANAGEMENT
 
-// Get all categories for the admin area.
-
-app.get('/api/admin/categories', A, (q, r) => {
+app.get('/api/admin/categories', A, (req, res) => {
   const categories = db.prepare(`
     SELECT c.*,
     COUNT(p.id) AS product_count
@@ -552,15 +698,14 @@ app.get('/api/admin/categories', A, (q, r) => {
     ORDER BY c.id
   `).all();
 
-  r.json(categories);
+  res.json(categories);
 });
 
-// Add a new category.
+app.post('/api/admin/categories', A, (req, res) => {
+  const name = str(req.body.name, 2, 60, 'Category name');
 
-app.post('/api/admin/categories', A, (q, r) => {
-  const name = str(q.body.name, 2, 60, 'Category name');
   const description = str(
-    q.body.description,
+    req.body.description,
     0,
     200,
     'Description'
@@ -586,14 +731,11 @@ app.post('/api/admin/categories', A, (q, r) => {
     'SELECT * FROM categories WHERE id=?'
   ).get(result.lastInsertRowid);
 
-  r.status(201).json(category);
+  res.status(201).json(category);
 });
 
-// Rename an existing category and update its description.
-// The existing slug is deliberately preserved.
-
-app.put('/api/admin/categories/:id', A, (q, r) => {
-  const id = Number(q.params.id);
+app.put('/api/admin/categories/:id', A, (req, res) => {
+  const id = Number(req.params.id);
 
   if (!Number.isInteger(id) || id < 1) {
     bad('Invalid category ID');
@@ -607,9 +749,10 @@ app.put('/api/admin/categories/:id', A, (q, r) => {
     bad('Category not found', 404);
   }
 
-  const name = str(q.body.name, 2, 60, 'Category name');
+  const name = str(req.body.name, 2, 60, 'Category name');
+
   const description = str(
-    q.body.description,
+    req.body.description,
     0,
     200,
     'Description'
@@ -630,7 +773,7 @@ app.put('/api/admin/categories/:id', A, (q, r) => {
     WHERE id=?
   `).run(name, description, id);
 
-  r.json({
+  res.json({
     ok: true,
     category: db.prepare(
       'SELECT * FROM categories WHERE id=?'
@@ -638,10 +781,8 @@ app.put('/api/admin/categories/:id', A, (q, r) => {
   });
 });
 
-// Delete a category only when no products are assigned to it.
-
-app.delete('/api/admin/categories/:id', A, (q, r) => {
-  const id = Number(q.params.id);
+app.delete('/api/admin/categories/:id', A, (req, res) => {
+  const id = Number(req.params.id);
 
   if (!Number.isInteger(id) || id < 1) {
     bad('Invalid category ID');
@@ -670,7 +811,7 @@ app.delete('/api/admin/categories/:id', A, (q, r) => {
 
   db.prepare('DELETE FROM categories WHERE id=?').run(id);
 
-  r.json({
+  res.json({
     ok: true,
     message: 'Category deleted successfully'
   });
@@ -678,37 +819,45 @@ app.delete('/api/admin/categories/:id', A, (q, r) => {
 
 // ADMIN ORDERS
 
-app.get('/api/admin/orders', A, (q, r) =>
-  r.json(
+app.get('/api/admin/orders', A, (req, res) => {
+  res.json(
     db.prepare(`
       SELECT o.*,u.name customer,u.email
       FROM orders o
       JOIN users u ON u.id=o.user_id
       ORDER BY o.id DESC
     `).all().map(withItems)
-  )
-);
+  );
+});
 
-app.put('/api/admin/orders/:id/status', A, (q, r) => {
-  if (!['Pending', 'Confirmed', 'Shipped', 'Delivered', 'Cancelled'].includes(q.body.status)) {
+app.put('/api/admin/orders/:id/status', A, (req, res) => {
+  if (
+    ![
+      'Pending',
+      'Confirmed',
+      'Shipped',
+      'Delivered',
+      'Cancelled'
+    ].includes(req.body.status)
+  ) {
     bad('Invalid status');
   }
 
   const result = db.prepare(
     'UPDATE orders SET status=? WHERE id=?'
-  ).run(q.body.status, q.params.id);
+  ).run(req.body.status, req.params.id);
 
   if (!result.changes) {
     bad('Order not found', 404);
   }
 
-  r.json({ ok: true });
+  res.json({ ok: true });
 });
 
 // ADMIN CUSTOMERS
 
-app.get('/api/admin/customers', A, (q, r) =>
-  r.json(
+app.get('/api/admin/customers', A, (req, res) => {
+  res.json(
     db.prepare(`
       SELECT u.id,u.name,u.email,u.created_at,
       COUNT(o.id) orders,
@@ -719,12 +868,12 @@ app.get('/api/admin/customers', A, (q, r) =>
       GROUP BY u.id
       ORDER BY u.id DESC
     `).all()
-  )
-);
+  );
+});
 
 // ADMIN REPORTS
 
-app.get('/api/admin/reports', A, (q, r) => {
+app.get('/api/admin/reports', A, (req, res) => {
   const totals = db.prepare(`
     SELECT COUNT(*) orders,
     COALESCE(SUM(CASE WHEN payment_status='Paid' THEN total END),0) revenue
@@ -760,7 +909,7 @@ app.get('/api/admin/reports', A, (q, r) => {
     LIMIT 5
   `).all();
 
-  r.json({
+  res.json({
     totals,
     customers,
     byCategory,
@@ -771,26 +920,44 @@ app.get('/api/admin/reports', A, (q, r) => {
 
 // UNKNOWN API ROUTES
 
-app.use('/api', (q, r) =>
-  r.status(404).json({ error: 'Not found' })
-);
+app.use('/api', (req, res) => {
+  res.status(404).json({ error: 'Not found' });
+});
 
 // ERROR HANDLING
 
-app.use((e, q, r, n) => {
-  if (e.status) {
-    return r.status(e.status).json({ error: e.message });
+app.use((error, req, res, next) => {
+  if (error.status) {
+    return res.status(error.status).json({
+      error: error.message
+    });
   }
 
-  if (
-    e instanceof multer.MulterError ||
-    /images allowed/.test(e.message || '')
-  ) {
-    return r.status(400).json({ error: e.message });
+  if (error instanceof multer.MulterError) {
+    return res.status(400).json({
+      error: error.message
+    });
   }
 
-  console.error(e);
-  r.status(500).json({ error: 'Server error' });
+  if (/Only JPG\/PNG\/WEBP images allowed/.test(error.message || '')) {
+    return res.status(400).json({
+      error: error.message
+    });
+  }
+
+  if (cloudinaryConfigured && error.http_code) {
+    console.error('Cloudinary upload failed:', error);
+
+    return res.status(502).json({
+      error: 'Image upload failed. Please try again.'
+    });
+  }
+
+  console.error(error);
+
+  res.status(500).json({
+    error: 'Server error'
+  });
 });
 
 // START SERVER
